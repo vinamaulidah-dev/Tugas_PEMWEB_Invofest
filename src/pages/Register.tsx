@@ -16,19 +16,24 @@ const schema = z
     path: ["confirmPassword"],
   });
 
+// ✅ Type dari schema
+type FormData = z.infer<typeof schema>;
+
 export default function Register() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
+  // ✅ WAJIB pakai generic di sini
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({
+  } = useForm<FormData>({
     resolver: zodResolver(schema),
   });
 
-  const onSubmit = (data) => {
+  // ✅ data sudah punya tipe → tidak error lagi
+  const onSubmit = (data: FormData) => {
     setLoading(true);
 
     const userToSave = {
@@ -47,7 +52,6 @@ export default function Register() {
     <div className="min-h-screen flex items-center justify-center bg-gray-100">
       <div className="w-full max-w-md bg-white p-8 rounded-2xl shadow-md">
 
-        {/* Title */}
         <h1 className="text-3xl font-bold text-center text-[#7B1D3F]">
           Daftar Akun!
         </h1>
@@ -65,13 +69,13 @@ export default function Register() {
             <input
               {...register("username")}
               placeholder="Username Anda"
-              className={`w-full mt-1 p-2 border rounded focus:outline-none focus:ring-1 focus:ring-[#7B1D3F] ${
+              className={`w-full mt-1 p-2 border rounded ${
                 errors.username ? "border-red-500" : "border-gray-300"
               }`}
             />
             {errors.username && (
               <p className="text-xs text-red-500 mt-1">
-                {errors.username.message}
+                {errors.username.message as string}
               </p>
             )}
           </div>
@@ -84,57 +88,55 @@ export default function Register() {
             <input
               {...register("email")}
               placeholder="email@anda.com"
-              className={`w-full mt-1 p-2 border rounded focus:outline-none focus:ring-1 focus:ring-[#7B1D3F] ${
+              className={`w-full mt-1 p-2 border rounded ${
                 errors.email ? "border-red-500" : "border-gray-300"
               }`}
             />
             {errors.email && (
               <p className="text-xs text-red-500 mt-1">
-                {errors.email.message}
+                {errors.email.message as string}
               </p>
             )}
           </div>
 
-          {/* Password & Confirm */}
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-sm font-medium text-gray-700">
-                Password
-              </label>
-              <input
-                type="password"
-                {...register("password")}
-                className={`w-full mt-1 p-2 border rounded ${
-                  errors.password ? "border-red-500" : "border-gray-300"
-                }`}
-              />
-              {errors.password && (
-                <p className="text-xs text-red-500 mt-1">
-                  {errors.password.message}
-                </p>
-              )}
-            </div>
-
-            <div>
-              <label className="text-sm font-medium text-gray-700">
-                Konfirmasi
-              </label>
-              <input
-                type="password"
-                {...register("confirmPassword")}
-                className={`w-full mt-1 p-2 border rounded ${
-                  errors.confirmPassword ? "border-red-500" : "border-gray-300"
-                }`}
-              />
-              {errors.confirmPassword && (
-                <p className="text-xs text-red-500 mt-1">
-                  {errors.confirmPassword.message}
-                </p>
-              )}
-            </div>
+          {/* Password */}
+          <div>
+            <label className="text-sm font-medium text-gray-700">
+              Password
+            </label>
+            <input
+              type="password"
+              {...register("password")}
+              className={`w-full mt-1 p-2 border rounded ${
+                errors.password ? "border-red-500" : "border-gray-300"
+              }`}
+            />
+            {errors.password && (
+              <p className="text-xs text-red-500 mt-1">
+                {errors.password.message as string}
+              </p>
+            )}
           </div>
 
-          {/* Button */}
+          {/* Confirm Password */}
+          <div>
+            <label className="text-sm font-medium text-gray-700">
+              Konfirmasi Password
+            </label>
+            <input
+              type="password"
+              {...register("confirmPassword")}
+              className={`w-full mt-1 p-2 border rounded ${
+                errors.confirmPassword ? "border-red-500" : "border-gray-300"
+              }`}
+            />
+            {errors.confirmPassword && (
+              <p className="text-xs text-red-500 mt-1">
+                {errors.confirmPassword.message as string}
+              </p>
+            )}
+          </div>
+
           <button
             type="submit"
             disabled={loading}
