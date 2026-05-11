@@ -1,120 +1,89 @@
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import Input from "../../../component/ui/Input";
+import Button from "../../../component/ui/Button";
+import { z } from "zod";
+import { zodResolver } from "@hookform/resolvers/zod";
 
 type FormData = {
   name: string;
   category: string;
   date: string;
-  status: string;
 };
 
-export default function EventCreate() {
-  const navigate = useNavigate();
+const schema = z.object({
+  name: z.string().min(3, "Nama event harus di isi"),
+  category: z.string().min(3, "Nama category harus di isi"),
+  date: z.string().min(3, "Tanggal event harus di isi"),
+});
 
+export default function EventCreate() {
   const {
     register,
     handleSubmit,
-  } = useForm<FormData>();
+    formState: { errors },
+  } = useForm<FormData>({
+    resolver: zodResolver(schema),
+  });
 
   const onSubmit = (data: FormData) => {
     console.log(data);
-    alert("Event berhasil dibuat");
-
-    navigate("/dashboard/event");
   };
 
   return (
-    <div className="px-10 py-10 max-w-3xl mx-auto">
+    <div className="min-h-screen bg-gray-100 py-10 px-4">
+      <div className="max-w-3xl mx-auto">
+        
+        {/* HEADER */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-[#7B1D3F]">
+            Tambah Event
+          </h1>
 
-      {/* HEADER */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-[#7B1D3F]">
-          Tambah Event
-        </h1>
-        <p className="text-gray-400 text-sm mt-1">
-          Tambahkan event baru ke dalam sistem
-        </p>
-      </div>
+          <p className="text-gray-500 mt-2">
+            Tambahkan event baru ke dalam sistem
+          </p>
+        </div>
 
-      {/* CARD */}
-      <div className="bg-white rounded-2xl shadow-md p-6">
-
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
-
-          {/* Nama */}
-          <div>
-            <label className="text-sm font-medium text-gray-600">
-              Nama Event
-            </label>
-            <input
-              type="text"
-              {...register("name")}
-              placeholder="Contoh: Seminar AI"
-              className="w-full mt-1 px-4 py-3 rounded-xl border bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#7B1D3F]"
+        {/* CARD */}
+        <div className="bg-white rounded-2xl shadow-md p-8 border border-gray-100">
+          
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="space-y-6"
+          >
+            <Input
+              label="Nama Event"
+              name="name"
+              placeholder="Masukkan nama event"
+              register={register}
+              error={errors.name?.message}
             />
-          </div>
 
-          {/* Kategori */}
-          <div>
-            <label className="text-sm font-medium text-gray-600">
-              Kategori
-            </label>
-            <input
-              type="text"
-              {...register("category")}
-              placeholder="Seminar / Workshop"
-              className="w-full mt-1 px-4 py-3 rounded-xl border bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#7B1D3F]"
+            <Input
+              label="Kategori"
+              name="category"
+              placeholder="Masukkan kategori event"
+              register={register}
+              error={errors.category?.message}
             />
-          </div>
 
-          {/* Tanggal */}
-          <div>
-            <label className="text-sm font-medium text-gray-600">
-              Tanggal
-            </label>
-            <input
-              type="date"
-              {...register("date")}
-              className="w-full mt-1 px-4 py-3 rounded-xl border bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#7B1D3F]"
+            <Input
+              label="Tanggal Event"
+              name="date"
+              placeholder="Masukkan tanggal event"
+              register={register}
+              error={errors.date?.message}
             />
-          </div>
 
-          {/* Status */}
-          <div>
-            <label className="text-sm font-medium text-gray-600">
-              Status
-            </label>
-            <select
-              {...register("status")}
-              className="w-full mt-1 px-4 py-3 rounded-xl border bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#7B1D3F]"
-            >
-              <option value="">Pilih status</option>
-              <option value="Aktif">Aktif</option>
-              <option value="Nonaktif">Nonaktif</option>
-            </select>
-          </div>
-
-          {/* BUTTON */}
-          <div className="flex justify-end gap-3 pt-4">
-
-            <button
-              type="button"
-              onClick={() => navigate("/dashboard/event")}
-              className="px-4 py-2 rounded-xl border text-gray-500 hover:bg-gray-100"
-            >
-              Batal
-            </button>
-
-            <button
-              type="submit"
-              className="px-5 py-2 rounded-xl bg-[#7B1D3F] text-white hover:bg-[#5a152e]"
-            >
-              Simpan
-            </button>
-
-          </div>
-
-        </form>
+            {/* BUTTON */}
+            <div className="pt-4">
+              <Button
+                title="Simpan"
+                variant="primary"
+              />
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
